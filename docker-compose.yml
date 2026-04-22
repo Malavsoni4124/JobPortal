@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: jobportal-db
+    environment:
+      MYSQL_DATABASE: jobportal
+      MYSQL_USER: jobuser
+      MYSQL_PASSWORD: jobpassword
+      MYSQL_ROOT_PASSWORD: rootpassword
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - jobportal-network
+
+  app:
+    build: .
+    container_name: jobportal-app
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://db:3306/jobportal?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      - SPRING_DATASOURCE_USERNAME=jobuser
+      - SPRING_DATASOURCE_PASSWORD=jobpassword
+      - HIBERNATE_HBM2DDL_AUTO=update
+    networks:
+      - jobportal-network
+      
+    volumes:
+      - resume_uploads:/usr/local/tomcat/uploads/resumes
+
+volumes:
+  mysql_data:
+  resume_uploads:
+
+networks:
+  jobportal-network:
+    driver: bridge
